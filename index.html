@@ -8,52 +8,119 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    :root {
+      --bg-1: #2b0f1f; --bg-2: #0d0409;
+      --accent-1: #ff6b95; --accent-2: #e01e5a;
+      --text-1: #ff9ab8; --text-2: #d88aa8;
+      --glow: rgba(255, 60, 100, 0.75);
+    }
+    body[data-theme="morning"] {
+      --bg-1: #3b1220; --bg-2: #150406;
+      --accent-1: #ffa07a; --accent-2: #ff5a7a;
+      --text-1: #ffc4a8; --text-2: #ffa085;
+      --glow: rgba(255, 140, 100, 0.75);
+    }
+    body[data-theme="evening"] {
+      --bg-1: #2b0a1f; --bg-2: #0a0206;
+      --accent-1: #ff8c42; --accent-2: #e0457b;
+      --text-1: #ffb685; --text-2: #ff9560;
+      --glow: rgba(255, 130, 80, 0.75);
+    }
+    body[data-theme="night"] {
+      --bg-1: #1a0b24; --bg-2: #050208;
+      --accent-1: #b46bff; --accent-2: #7c3aed;
+      --text-1: #d4b8ff; --text-2: #a58ad6;
+      --glow: rgba(160, 100, 255, 0.75);
+    }
+
     html, body {
-      height: 100%;
-      overflow: hidden;
-      background: radial-gradient(circle at center, #2b0f1f 0%, #0d0409 100%);
+      height: 100%; overflow: hidden;
+      background: radial-gradient(circle at center, var(--bg-1) 0%, var(--bg-2) 100%);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background 0.8s;
+    }
+
+    #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .star {
+      position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%;
+      box-shadow: 0 0 4px #fff, 0 0 8px var(--text-1);
+      animation: twinkle 2s ease-in-out infinite;
+    }
+    @keyframes twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; } }
+    .shooting-star {
+      position: fixed; width: 90px; height: 2px;
+      background: linear-gradient(90deg, #fff, transparent);
+      pointer-events: none; z-index: 1; opacity: 0;
+      animation: shoot 1.2s ease-out forwards;
+    }
+    @keyframes shoot {
+      0%   { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+      15%  { opacity: 1; }
+      100% { transform: translate(280px, 280px) rotate(45deg); opacity: 0; }
     }
 
     .container {
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 20px;
-      text-align: center;
-      overflow: hidden;
+      height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      position: relative; padding: 20px; text-align: center; z-index: 2;
     }
 
+    .squirrel-wrap { animation: squirrelSway 3s ease-in-out infinite; margin-bottom: 10px; }
     .squirrel {
-      font-size: 60px;
-      margin-bottom: 10px;
-      opacity: 0;
-      animation: appear 0.8s ease-out forwards;
+      font-size: 60px; opacity: 1; display: inline-block;
       filter: drop-shadow(0 0 15px rgba(255, 180, 100, 0.6));
+      animation: appear 0.8s ease-out backwards;
+    }
+    @keyframes squirrelSway {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      50%      { transform: rotate(4deg) translateY(-6px); }
+    }
+    @keyframes appear {
+      0%   { opacity: 0; transform: scale(0.3); }
+      60%  { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    /* ── Сердце через SVG ─────────────────────────────── */
-    .heart {
-      width: 180px;
-      height: 166px;
-      opacity: 0;
-      cursor: pointer;
-      user-select: none;
+    /* ❤️ Сердце — клики идут на обёртку */
+    .heart-wrap {
+      position: relative; display: inline-block;
+      cursor: pointer; user-select: none;
       -webkit-tap-highlight-color: transparent;
-      filter: drop-shadow(0 0 30px rgba(255, 60, 100, 0.75));
-      animation: heartbeat 1.3s ease-in-out infinite,
-                 appearHeart 0.9s ease-out 0.3s forwards;
+      touch-action: none;
+      -webkit-touch-callout: none;
+    }
+    .heart-wrap::before {
+      content: ''; position: absolute; inset: -30%; border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      opacity: 0.5; z-index: -1;
+      pointer-events: auto;
+      animation: glowPulse 2s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(1);    opacity: 0.4; }
+      50%      { transform: scale(1.18); opacity: 0.9; }
+    }
+    .heart-wrap.flash { animation: clickFlash 0.35s ease-out; }
+    @keyframes clickFlash {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+    .heart {
+      width: 180px; height: 166px;
+      opacity: 1;
       transform-origin: center;
-      transition: filter 0.2s;
+      filter: drop-shadow(0 0 20px var(--glow));
+      pointer-events: none;
+      animation:
+        appearHeart 0.9s ease-out 0.3s backwards,
+        heartbeat   1.3s ease-in-out 1.2s infinite;
     }
-
-    .heart:active {
-      filter: drop-shadow(0 0 45px rgba(255, 100, 150, 1));
+    @keyframes appearHeart {
+      0%   { opacity: 0; transform: scale(0.3); }
+      60%  { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
     }
-
     @keyframes heartbeat {
       0%, 100% { transform: scale(1); }
       15%      { transform: scale(1.15); }
@@ -62,113 +129,122 @@
       60%      { transform: scale(1); }
     }
 
-    @keyframes appearHeart {
-      0%   { opacity: 0; transform: scale(0.3); }
-      60%  { opacity: 1; transform: scale(1.2); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes appear {
-      0%   { opacity: 0; transform: scale(0.3); }
-      60%  { opacity: 1; transform: scale(1.2); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
     .caption {
-      margin-top: 30px;
-      color: #ff9ab8;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      opacity: 0;
-      animation: fadeIn 1.2s ease-out 1s forwards;
-      text-shadow: 0 0 20px rgba(255, 75, 125, 0.6);
+      margin-top: 30px; color: var(--text-1); font-size: 24px; font-weight: 700;
+      letter-spacing: 1px; text-shadow: 0 0 20px var(--glow);
+      animation: fadeIn 1.2s ease-out 1s both;
     }
-
     .from {
-      margin-top: 14px;
-      color: #d88aa8;
-      font-size: 16px;
-      font-style: italic;
-      opacity: 0;
-      animation: fadeIn 1.2s ease-out 1.4s forwards;
+      margin-top: 14px; color: var(--text-2); font-size: 16px; font-style: italic;
+      animation: fadeIn 1.2s ease-out 1.4s both;
     }
-
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ── Плавающие сердечки в фоне ────────────────────── */
-    .floating {
-      position: absolute;
-      font-size: 20px;
-      color: #ff4b7d;
-      opacity: 0.6;
-      pointer-events: none;
-      animation: floatUp 4s linear infinite;
+    .confetti {
+      position: fixed; pointer-events: none; z-index: 998;
+      animation: confettiFly ease-out forwards;
+    }
+    @keyframes confettiFly {
+      0%   { transform: translate(0,0) scale(0.3) rotate(0deg); opacity: 0; }
+      15%  { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); opacity: 0; }
     }
 
+    .floating {
+      position: absolute; font-size: 20px; color: var(--accent-1);
+      opacity: 0.6; pointer-events: none;
+      animation: floatUp 4s linear infinite;
+    }
     @keyframes floatUp {
-      0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
       20%  { opacity: 0.7; }
       100% { transform: translateY(-300px) rotate(360deg); opacity: 0; }
     }
 
-    /* ── Падающие слова из сердечка (как снежинки) ────── */
     .falling {
-      position: fixed;
-      pointer-events: none;
-      color: #ff9ab8;
+      position: fixed; pointer-events: none; color: var(--text-1);
       font-weight: 700;
-      text-shadow: 0 0 12px rgba(255, 75, 125, 0.9),
-                   0 0 25px rgba(255, 75, 125, 0.6);
-      user-select: none;
-      z-index: 999;
-      will-change: transform, opacity;
+      text-shadow: 0 0 12px var(--glow), 0 0 25px var(--glow);
+      user-select: none; z-index: 999; will-change: transform, opacity;
       animation: fallDown linear forwards;
     }
-
+    .falling.catchable { pointer-events: auto; cursor: pointer; }
+    .falling.rare {
+      color: #ffd166;
+      text-shadow: 0 0 12px rgba(255,209,102,0.9), 0 0 25px rgba(255,180,50,0.7);
+    }
     .falling.cat {
-      filter: drop-shadow(0 0 12px rgba(255, 200, 100, 0.9));
+      filter: drop-shadow(0 0 14px rgba(255,200,100,0.9));
       text-shadow: none;
     }
-
     @keyframes fallDown {
-      0% {
-        transform: translate(0, 0) rotate(0deg) scale(0.5);
-        opacity: 0;
-      }
-      15% {
-        transform: translate(var(--dx-start), -25px) rotate(var(--rot-start)) scale(1.1);
-        opacity: 1;
-      }
-      60% {
-        opacity: 1;
-      }
-      100% {
-        transform: translate(var(--dx-end), var(--end-y))
-                   rotate(var(--rot-end)) scale(0.85);
-        opacity: 0;
-      }
+      0%   { transform: translate(0,0) scale(0.3) rotate(0deg); opacity: 0; }
+      15%  { transform: translate(var(--dx-out), var(--dy-out)) scale(1.1) rotate(var(--rot-start)); opacity: 1; }
+      60%  { opacity: 1; }
+      100% { transform: translate(var(--dx-end), var(--end-y)) scale(0.85) rotate(var(--rot-end)); opacity: 0; }
+    }
+
+    .trail-heart {
+      position: fixed; pointer-events: none; color: var(--accent-1);
+      opacity: 0.9; z-index: 997;
+      animation: trailFade 0.7s ease-out forwards;
+      filter: drop-shadow(0 0 6px var(--glow));
+    }
+    @keyframes trailFade {
+      0%   { transform: scale(1) translateY(0);   opacity: 0.9; }
+      100% { transform: scale(0.4) translateY(-40px); opacity: 0; }
+    }
+
+    .stats {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 18px; font-size: 14px; color: var(--text-1);
+      background: rgba(0,0,0,0.35); padding: 6px 16px; border-radius: 20px;
+      z-index: 1000; backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px); font-weight: 600;
+    }
+    .stats b { color: #fff; }
+    .plus-one {
+      position: fixed; color: #ffd166; font-weight: 700; font-size: 18px;
+      pointer-events: none; z-index: 1001;
+      animation: plusUp 0.8s ease-out forwards;
+      text-shadow: 0 0 10px rgba(255,209,102,0.9);
+    }
+    @keyframes plusUp {
+      0%   { transform: translateY(0) scale(0.8); opacity: 0; }
+      30%  { transform: translateY(-10px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(-40px) scale(1); opacity: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="squirrel">🐿️</div>
+  <div id="stars"></div>
 
-    <svg class="heart" id="heart" viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%"  stop-color="#ff6b95"/>
-          <stop offset="100%" stop-color="#e01e5a"/>
-        </linearGradient>
-      </defs>
-      <path fill="url(#heartGrad)"
-        d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4
-           c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
-    </svg>
+  <div class="stats">
+    <span>❤️ <b id="clicks">0</b></span>
+    <span>🎯 <b id="caught">0</b></span>
+  </div>
+
+  <div class="container">
+    <div class="squirrel-wrap">
+      <div class="squirrel">🐿️</div>
+    </div>
+
+    <div class="heart-wrap" id="heartWrap">
+      <svg class="heart" id="heart" viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"  stop-color="#ff6b95"/>
+            <stop offset="100%" stop-color="#e01e5a"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#heartGrad)"
+          d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4
+             c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+      </svg>
+    </div>
 
     <p class="caption">Любимой белке ❤️</p>
     <p class="from">— от Нагеца</p>
@@ -176,93 +252,302 @@
   </div>
 
   <script>
+    const CONFIG = {
+      catChance: 0.02,
+      rareWordChance: 0.04,
+      rareWords: ['млем', 'мр', 'мя'],
+      catEmoji: '🐱',
+      commonWord: 'пти',
+      longPressDelay: 450,
+      swipeThrottleMs: 55,
+    };
+
+    let clicks = parseInt(localStorage.getItem('squirrel_clicks') || '0');
+    let caught = parseInt(localStorage.getItem('squirrel_caught') || '0');
+    let isPointerDown = false;
+    let lastTrailTime = 0;
+
     const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    tg.setHeaderColor('#0d0409');
-    tg.setBackgroundColor('#0d0409');
+    try {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#0d0409');
+      tg.setBackgroundColor('#0d0409');
+    } catch (e) {}
 
-    // Плавающие сердечки в фоне
-    const bg = document.getElementById('floating-hearts');
-    setInterval(() => {
-      const h = document.createElement('div');
-      h.className = 'floating';
-      h.textContent = Math.random() < 0.15 ? '🐿️' : '❤';
-      h.style.left = Math.random() * 100 + '%';
-      h.style.bottom = '0';
-      h.style.fontSize = (12 + Math.random() * 20) + 'px';
-      h.style.animationDuration = (3 + Math.random() * 2) + 's';
-      bg.appendChild(h);
-      setTimeout(() => h.remove(), 5000);
-    }, 400);
-
-    // ── Клик по сердечку → вылетает «пти» или (редко) кот ──
-    const heart = document.getElementById('heart');
-
-    function spawnFalling(x, y) {
-      const isCat = Math.random() < 0.10;   // 10% шанс на кота 🐱
-      const el = document.createElement('div');
-      el.className = 'falling' + (isCat ? ' cat' : '');
-      el.textContent = isCat ? '🐱' : 'пти';
-
-      // Размер: кот чуть крупнее
-      const size = isCat
-        ? (38 + Math.random() * 14)
-        : (22 + Math.random() * 10);
-      el.style.fontSize = size + 'px';
-
-      el.style.left = x + 'px';
-      el.style.top  = y + 'px';
-
-      // Случайные параметры полёта
-      const startDx = (Math.random() - 0.5) * 80;          // разлёт в стороны
-      const endDx   = startDx + (Math.random() - 0.5) * 220; // уход вниз со сносом
-      const endY    = window.innerHeight + 60;              // до самого низа
-      const rotStart = (Math.random() - 0.5) * 60;
-      const rotEnd   = rotStart + (Math.random() - 0.5) * 720;
-
-      el.style.setProperty('--dx-start', startDx + 'px');
-      el.style.setProperty('--dx-end',   endDx + 'px');
-      el.style.setProperty('--rot-start', rotStart + 'deg');
-      el.style.setProperty('--rot-end',   rotEnd + 'deg');
-      el.style.setProperty('--end-y', (endY - y) + 'px');
-
-      const duration = 2.2 + Math.random() * 1.4; // 2.2–3.6 сек
-      el.style.animationDuration = duration + 's';
-
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), duration * 1000 + 200);
+    function haptic(type = 'light') {
+      try { if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); } catch (e) {}
     }
 
-    heart.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
+    function applyTheme() {
+      try {
+        const h = new Date().getHours();
+        let theme;
+        if (h >= 6 && h < 12)       theme = 'morning';
+        else if (h >= 12 && h < 18) theme = 'day';
+        else if (h >= 18 && h < 22) theme = 'evening';
+        else                        theme = 'night';
+        document.body.dataset.theme = theme;
 
-      // Координаты центра сердечка
-      const rect = heart.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
+        const stops = document.querySelectorAll('#heartGrad stop');
+        if (stops.length >= 2) {
+          const cs = getComputedStyle(document.body);
+          const c1 = cs.getPropertyValue('--accent-1').trim();
+          const c2 = cs.getPropertyValue('--accent-2').trim();
+          if (c1) stops[0].setAttribute('stop-color', c1);
+          if (c2) stops[1].setAttribute('stop-color', c2);
+        }
+      } catch (e) {}
+    }
+    applyTheme();
+    setInterval(applyTheme, 60000);
 
-      // Спавним 1–2 «пти» (или кота) — чуть разнесённых по горизонтали
-      const count = 1 + Math.floor(Math.random() * 2);
+    function createStars() {
+      const field = document.getElementById('stars');
+      for (let i = 0; i < 40; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.animationDelay = (Math.random() * 3) + 's';
+        s.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        field.appendChild(s);
+      }
+    }
+    function scheduleShootingStar() {
+      setTimeout(() => {
+        const s = document.createElement('div');
+        s.className = 'shooting-star';
+        s.style.left = (Math.random() * 60) + '%';
+        s.style.top = (Math.random() * 30) + '%';
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 1500);
+        scheduleShootingStar();
+      }, 5000 + Math.random() * 15000);
+    }
+
+    function confetti() {
+      const emojis = ['❤', '💖', '✨', '💗', '⭐', '🐿️', '💕'];
+      for (let i = 0; i < 45; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.fontSize = (12 + Math.random() * 18) + 'px';
+        el.style.left = '50%';
+        el.style.top = '45%';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 80 + Math.random() * 260;
+        el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--ty', Math.sin(angle) * dist - 80 + 'px');
+        el.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+        const dur = 1.5 + Math.random() * 1.2;
+        el.style.animationDuration = dur + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000 + 100);
+      }
+    }
+
+    function pickType() {
+      const r = Math.random();
+      if (r < CONFIG.catChance) return 'cat';
+      const rareTotal = CONFIG.rareWords.length * CONFIG.rareWordChance;
+      if (r < CONFIG.catChance + rareTotal) {
+        const idx = Math.floor((r - CONFIG.catChance) / CONFIG.rareWordChance);
+        return 'rare_' + Math.min(idx, CONFIG.rareWords.length - 1);
+      }
+      return 'common';
+    }
+    function getWordForType(type) {
+      if (type === 'cat') return CONFIG.catEmoji;
+      if (type.startsWith('rare_')) return CONFIG.rareWords[parseInt(type.split('_')[1])];
+      return CONFIG.commonWord;
+    }
+    function sizeForType(type) {
+      if (type === 'cat') return 38 + Math.random() * 14;
+      if (type.startsWith('rare_')) return 24 + Math.random() * 8;
+      return 22 + Math.random() * 10;
+    }
+
+    function spawnFalling(startX, startY, opts = {}) {
+      const type = opts.type || pickType();
+      const el = document.createElement('div');
+      el.className = 'falling';
+      if (type === 'cat') el.classList.add('cat');
+      if (type.startsWith('rare_')) el.classList.add('rare');
+      el.textContent = getWordForType(type);
+      el.style.fontSize = sizeForType(type) + 'px';
+      el.style.left = startX + 'px';
+      el.style.top  = startY + 'px';
+
+      let dxOut, dyOut, dxEnd, rotStart, rotEnd;
+      if (opts.explode) {
+        const angle = opts.angle !== undefined ? opts.angle : Math.random() * Math.PI * 2;
+        const dist = 50 + Math.random() * 80;
+        dxOut = Math.cos(angle) * dist;
+        dyOut = Math.sin(angle) * dist - 30;
+        dxEnd = dxOut + (Math.random() - 0.5) * 80;
+        rotStart = (Math.random() - 0.5) * 90;
+        rotEnd = rotStart + (Math.random() - 0.5) * 540;
+      } else {
+        dxOut = (Math.random() - 0.5) * 40;
+        dyOut = -15 - Math.random() * 20;
+        dxEnd = dxOut + (Math.random() - 0.5) * 150;
+        rotStart = (Math.random() - 0.5) * 40;
+        rotEnd = rotStart + (Math.random() - 0.5) * 720;
+      }
+
+      const endY = window.innerHeight - startY + 80;
+      el.style.setProperty('--dx-out', dxOut + 'px');
+      el.style.setProperty('--dy-out', dyOut + 'px');
+      el.style.setProperty('--dx-end', dxEnd + 'px');
+      el.style.setProperty('--end-y', endY + 'px');
+      el.style.setProperty('--rot-start', rotStart + 'deg');
+      el.style.setProperty('--rot-end', rotEnd + 'deg');
+
+      const dur = opts.duration || (2.2 + Math.random() * 1.4);
+      el.style.animationDuration = dur + 's';
+
+      if (opts.catchable !== false) {
+        el.classList.add('catchable');
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          catchWord(el);
+        }, { once: true });
+      }
+
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 200);
+      return el;
+    }
+
+    function catchWord(el) {
+      if (!el.parentNode) return;
+      const rect = el.getBoundingClientRect();
+      el.style.transition = 'transform 0.2s, opacity 0.2s';
+      el.style.transform = 'scale(1.5)';
+      el.style.opacity = '0';
+      el.style.pointerEvents = 'none';
+      setTimeout(() => el.remove(), 250);
+      caught++;
+      localStorage.setItem('squirrel_caught', caught);
+      updateStats();
+      haptic('light');
+      const plus = document.createElement('div');
+      plus.className = 'plus-one';
+      plus.textContent = '+1';
+      plus.style.left = (rect.left + rect.width / 2) + 'px';
+      plus.style.top  = rect.top + 'px';
+      document.body.appendChild(plus);
+      setTimeout(() => plus.remove(), 800);
+    }
+
+    function updateStats() {
+      document.getElementById('clicks').textContent = clicks;
+      document.getElementById('caught').textContent = caught;
+    }
+
+    function triggerExplosion(cx, cy) {
+      clicks++;
+      localStorage.setItem('squirrel_clicks', clicks);
+      updateStats();
+      const wrap = document.getElementById('heartWrap');
+      wrap.classList.remove('flash');
+      void wrap.offsetWidth;
+      wrap.classList.add('flash');
+      const count = 4 + Math.floor(Math.random() * 3);
       for (let i = 0; i < count; i++) {
-        const offsetX = (Math.random() - 0.5) * rect.width * 0.5;
-        const offsetY = (Math.random() - 0.5) * rect.height * 0.3;
-        spawnFalling(cx + offsetX - 20, cy + offsetY - 20);
+        const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+        spawnFalling(cx - 20, cy - 20, { explode: true, angle });
       }
+      haptic('medium');
+    }
+    function triggerBarrage(cx, cy) {
+      clicks++;
+      localStorage.setItem('squirrel_clicks', clicks);
+      updateStats();
+      const wrap = document.getElementById('heartWrap');
+      wrap.classList.remove('flash');
+      void wrap.offsetWidth;
+      wrap.classList.add('flash');
+      const count = 15;
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const angle = (Math.PI * 2 / count) * i + Math.random() * 0.6;
+          spawnFalling(cx - 20, cy - 20, { explode: true, angle });
+        }, i * 30);
+      }
+      haptic('heavy');
+    }
 
-      // Тактильный отклик
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('medium');
+    function spawnTrailHeart(x, y) {
+      const el = document.createElement('div');
+      el.className = 'trail-heart';
+      el.textContent = Math.random() < 0.1 ? '✨' : '❤';
+      el.style.left = x + 'px';
+      el.style.top  = y + 'px';
+      el.style.fontSize = (10 + Math.random() * 10) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
+
+    /* ═══════════ СОБЫТИЯ СЕРДЦА (исправлено) ═══════════ */
+    const heartWrap = document.getElementById('heartWrap');
+    let longPressTimer = null;
+    let didLongPress = false;
+    let didSwipe = false;
+    let pointerStart = { x: 0, y: 0 };
+
+    heartWrap.addEventListener('pointerdown', (e) => {
+      pointerStart = { x: e.clientX, y: e.clientY };
+      didLongPress = false;
+      didSwipe = false;
+      longPressTimer = setTimeout(() => {
+        didLongPress = true;
+        const rect = heartWrap.getBoundingClientRect();
+        triggerBarrage(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }, CONFIG.longPressDelay);
+    });
+
+    heartWrap.addEventListener('pointermove', (e) => {
+      if (!longPressTimer || didLongPress) return;
+      const dx = e.clientX - pointerStart.x;
+      const dy = e.clientY - pointerStart.y;
+      if (Math.hypot(dx, dy) > 15) {
+        didSwipe = true;
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
       }
     });
 
-    // (необязательно) старый клик по фону — оставим лёгкую вибрацию
-    document.body.addEventListener('click', (e) => {
-      if (e.target === heart || heart.contains(e.target)) return;
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('light');
+    heartWrap.addEventListener('pointerup', () => {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
       }
     });
-  </script>
-</body>
-</html>
+
+    heartWrap.addEventListener('pointercancel', () => {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+      didSwipe = true;
+    });
+
+    heartWrap.addEventListener('click', () => {
+      if (!didLongPress && !didSwipe) {
+        const rect = heartWrap.getBoundingClientRect();
+        triggerExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+    });
+    /* ═══════════════════════════════════════════════════ */
+
+    document.addEventListener('pointerdown', () => { isPointerDown = true; });
+    document.addEventListener('pointerup',   () => { isPointerDown = false; });
+    document.addEventListener('pointercancel', () => { isPointerDown = false; });
+    document.addEventListener('pointermove', (e) => {
+      if (!isPointerDown) return;
+      const now = Date.now();
+      if (now - lastTrailTime < CONFIG.swipeThrottleMs) return;
+      lastTrailTime = now;
+      spawnT
