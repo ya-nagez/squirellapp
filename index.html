@@ -7,7 +7,6 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     :root {
       --bg-1: #2b0f1f; --bg-2: #0d0409;
       --accent-1: #ff6b95; --accent-2: #e01e5a;
@@ -32,14 +31,12 @@
       --text-1: #d4b8ff; --text-2: #a58ad6;
       --glow: rgba(160, 100, 255, 0.75);
     }
-
     html, body {
       height: 100%; overflow: hidden;
       background: radial-gradient(circle at center, var(--bg-1) 0%, var(--bg-2) 100%);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       transition: background 0.8s;
     }
-
     #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
     .star {
       position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%;
@@ -58,13 +55,11 @@
       15%  { opacity: 1; }
       100% { transform: translate(280px, 280px) rotate(45deg); opacity: 0; }
     }
-
     .container {
       height: 100vh; display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       position: relative; padding: 20px; text-align: center; z-index: 2;
     }
-
     .squirrel-wrap { animation: squirrelSway 3s ease-in-out infinite; margin-bottom: 10px; }
     .squirrel {
       font-size: 60px; opacity: 1; display: inline-block;
@@ -81,7 +76,6 @@
       100% { opacity: 1; transform: scale(1); }
     }
 
-    /* ❤️ Сердце — клики идут на обёртку */
     .heart-wrap {
       position: relative; display: inline-block;
       cursor: pointer; user-select: none;
@@ -92,8 +86,7 @@
     .heart-wrap::before {
       content: ''; position: absolute; inset: -30%; border-radius: 50%;
       background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
-      opacity: 0.5; z-index: -1;
-      pointer-events: auto;
+      opacity: 0.5; z-index: -1; pointer-events: none;
       animation: glowPulse 2s ease-in-out infinite;
     }
     @keyframes glowPulse {
@@ -129,6 +122,17 @@
       60%      { transform: scale(1); }
     }
 
+    /* Прозрачный слой поверх сердца — ловит все клики */
+    .heart-click {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
     .caption {
       margin-top: 30px; color: var(--text-1); font-size: 24px; font-weight: 700;
       letter-spacing: 1px; text-shadow: 0 0 20px var(--glow);
@@ -142,7 +146,6 @@
       from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
     }
-
     .confetti {
       position: fixed; pointer-events: none; z-index: 998;
       animation: confettiFly ease-out forwards;
@@ -152,7 +155,6 @@
       15%  { opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); opacity: 0; }
     }
-
     .floating {
       position: absolute; font-size: 20px; color: var(--accent-1);
       opacity: 0.6; pointer-events: none;
@@ -163,7 +165,6 @@
       20%  { opacity: 0.7; }
       100% { transform: translateY(-300px) rotate(360deg); opacity: 0; }
     }
-
     .falling {
       position: fixed; pointer-events: none; color: var(--text-1);
       font-weight: 700;
@@ -186,7 +187,6 @@
       60%  { opacity: 1; }
       100% { transform: translate(var(--dx-end), var(--end-y)) scale(0.85) rotate(var(--rot-end)); opacity: 0; }
     }
-
     .trail-heart {
       position: fixed; pointer-events: none; color: var(--accent-1);
       opacity: 0.9; z-index: 997;
@@ -197,7 +197,6 @@
       0%   { transform: scale(1) translateY(0);   opacity: 0.9; }
       100% { transform: scale(0.4) translateY(-40px); opacity: 0; }
     }
-
     .stats {
       position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
       display: flex; gap: 18px; font-size: 14px; color: var(--text-1);
@@ -221,17 +220,12 @@
 </head>
 <body>
   <div id="stars"></div>
-
   <div class="stats">
     <span>❤️ <b id="clicks">0</b></span>
     <span>🎯 <b id="caught">0</b></span>
   </div>
-
   <div class="container">
-    <div class="squirrel-wrap">
-      <div class="squirrel">🐿️</div>
-    </div>
-
+    <div class="squirrel-wrap"><div class="squirrel">🐿️</div></div>
     <div class="heart-wrap" id="heartWrap">
       <svg class="heart" id="heart" viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -244,8 +238,8 @@
           d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4
              c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
       </svg>
+      <div class="heart-click" id="heartClick"></div>
     </div>
-
     <p class="caption">Любимой белке ❤️</p>
     <p class="from">— от Нагеца</p>
     <div id="floating-hearts"></div>
@@ -288,7 +282,6 @@
         else if (h >= 18 && h < 22) theme = 'evening';
         else                        theme = 'night';
         document.body.dataset.theme = theme;
-
         const stops = document.querySelectorAll('#heartGrad stop');
         if (stops.length >= 2) {
           const cs = getComputedStyle(document.body);
@@ -490,57 +483,47 @@
       setTimeout(() => el.remove(), 700);
     }
 
-    /* ═══════════ СОБЫТИЯ СЕРДЦА (исправлено) ═══════════ */
-    const heartWrap = document.getElementById('heartWrap');
+    /* ═══════════ СОБЫТИЯ СЕРДЦА (через прозрачный слой) ═══════════ */
+    const heartWrap  = document.getElementById('heartWrap');
+    const heartClick = document.getElementById('heartClick');
     let longPressTimer = null;
-    let didLongPress = false;
-    let didSwipe = false;
-    let pointerStart = { x: 0, y: 0 };
+    let suppressNextClick = false;
 
-    heartWrap.addEventListener('pointerdown', (e) => {
-      pointerStart = { x: e.clientX, y: e.clientY };
-      didLongPress = false;
-      didSwipe = false;
+    heartClick.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      suppressNextClick = false;
       longPressTimer = setTimeout(() => {
-        didLongPress = true;
+        suppressNextClick = true;
         const rect = heartWrap.getBoundingClientRect();
         triggerBarrage(rect.left + rect.width / 2, rect.top + rect.height / 2);
       }, CONFIG.longPressDelay);
     });
 
-    heartWrap.addEventListener('pointermove', (e) => {
-      if (!longPressTimer || didLongPress) return;
-      const dx = e.clientX - pointerStart.x;
-      const dy = e.clientY - pointerStart.y;
-      if (Math.hypot(dx, dy) > 15) {
-        didSwipe = true;
-        clearTimeout(longPressTimer);
-        longPressTimer = null;
-      }
-    });
-
-    heartWrap.addEventListener('pointerup', () => {
+    heartClick.addEventListener('pointerup', () => {
       if (longPressTimer) {
         clearTimeout(longPressTimer);
         longPressTimer = null;
       }
     });
 
-    heartWrap.addEventListener('pointercancel', () => {
+    heartClick.addEventListener('pointercancel', () => {
       if (longPressTimer) {
         clearTimeout(longPressTimer);
         longPressTimer = null;
       }
-      didSwipe = true;
     });
 
-    heartWrap.addEventListener('click', () => {
-      if (!didLongPress && !didSwipe) {
-        const rect = heartWrap.getBoundingClientRect();
-        triggerExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    heartClick.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
       }
+      const rect = heartWrap.getBoundingClientRect();
+      triggerExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
     });
-    /* ═══════════════════════════════════════════════════ */
+    /* ══════════════════════════════════════════════════════════════ */
 
     document.addEventListener('pointerdown', () => { isPointerDown = true; });
     document.addEventListener('pointerup',   () => { isPointerDown = false; });
@@ -550,4 +533,59 @@
       const now = Date.now();
       if (now - lastTrailTime < CONFIG.swipeThrottleMs) return;
       lastTrailTime = now;
-      spawnT
+      spawnTrailHeart(e.clientX, e.clientY);
+    });
+
+    let lastShakeTime = 0;
+    let lastAccel = { x: 0, y: 0, z: 0 };
+    try {
+      window.addEventListener('devicemotion', (e) => {
+        const acc = e.accelerationIncludingGravity;
+        if (!acc) return;
+        const x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
+        const delta = Math.abs(x - lastAccel.x) + Math.abs(y - lastAccel.y) + Math.abs(z - lastAccel.z);
+        lastAccel = { x, y, z };
+        if (delta > 25 && Date.now() - lastShakeTime > 1000) {
+          lastShakeTime = Date.now();
+          const rect = heartWrap.getBoundingClientRect();
+          triggerBarrage(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          haptic('heavy');
+        }
+      }, true);
+    } catch (e) {}
+
+    setInterval(() => {
+      const bg = document.getElementById('floating-hearts');
+      const h = document.createElement('div');
+      h.className = 'floating';
+      h.textContent = Math.random() < 0.15 ? '🐿️' : '❤';
+      h.style.left = Math.random() * 100 + '%';
+      h.style.bottom = '0';
+      h.style.fontSize = (12 + Math.random() * 20) + 'px';
+      h.style.animationDuration = (3 + Math.random() * 2) + 's';
+      bg.appendChild(h);
+      setTimeout(() => h.remove(), 5000);
+    }, 400);
+
+    function squirrelJump() {
+      const sq = document.querySelector('.squirrel');
+      if (sq && sq.animate) {
+        try {
+          sq.animate([
+            { transform: 'translateY(0) scale(1)' },
+            { transform: 'translateY(-25px) scale(1.1)', offset: 0.4 },
+            { transform: 'translateY(0) scale(1)' }
+          ], { duration: 400, easing: 'ease-out' });
+        } catch (e) {}
+      }
+      setTimeout(squirrelJump, 3000 + Math.random() * 4000);
+    }
+    setTimeout(squirrelJump, 2000);
+
+    updateStats();
+    createStars();
+    scheduleShootingStar();
+    setTimeout(confetti, 400);
+  </script>
+</body>
+</html>
