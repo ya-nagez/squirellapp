@@ -24,6 +24,7 @@
       position: relative;
       padding: 20px;
       text-align: center;
+      overflow: hidden;
     }
 
     .squirrel {
@@ -39,10 +40,18 @@
       width: 180px;
       height: 166px;
       opacity: 0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
       filter: drop-shadow(0 0 30px rgba(255, 60, 100, 0.75));
       animation: heartbeat 1.3s ease-in-out infinite,
                  appearHeart 0.9s ease-out 0.3s forwards;
       transform-origin: center;
+      transition: filter 0.2s;
+    }
+
+    .heart:active {
+      filter: drop-shadow(0 0 45px rgba(255, 100, 150, 1));
     }
 
     @keyframes heartbeat {
@@ -64,7 +73,6 @@
       60%  { opacity: 1; transform: scale(1.2); }
       100% { opacity: 1; transform: scale(1); }
     }
-    /* ─────────────────────────────────────────────────── */
 
     .caption {
       margin-top: 30px;
@@ -91,19 +99,58 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
+    /* ── Плавающие сердечки в фоне ────────────────────── */
     .floating {
       position: absolute;
       font-size: 20px;
       color: #ff4b7d;
       opacity: 0.6;
       pointer-events: none;
-      animation: float 4s linear infinite;
+      animation: floatUp 4s linear infinite;
     }
 
-    @keyframes float {
+    @keyframes floatUp {
       0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
       20%  { opacity: 0.7; }
       100% { transform: translateY(-300px) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Падающие слова из сердечка (как снежинки) ────── */
+    .falling {
+      position: fixed;
+      pointer-events: none;
+      color: #ff9ab8;
+      font-weight: 700;
+      text-shadow: 0 0 12px rgba(255, 75, 125, 0.9),
+                   0 0 25px rgba(255, 75, 125, 0.6);
+      user-select: none;
+      z-index: 999;
+      will-change: transform, opacity;
+      animation: fallDown linear forwards;
+    }
+
+    .falling.cat {
+      filter: drop-shadow(0 0 12px rgba(255, 200, 100, 0.9));
+      text-shadow: none;
+    }
+
+    @keyframes fallDown {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(0.5);
+        opacity: 0;
+      }
+      15% {
+        transform: translate(var(--dx-start), -25px) rotate(var(--rot-start)) scale(1.1);
+        opacity: 1;
+      }
+      60% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx-end), var(--end-y))
+                   rotate(var(--rot-end)) scale(0.85);
+        opacity: 0;
+      }
     }
   </style>
 </head>
@@ -111,8 +158,7 @@
   <div class="container">
     <div class="squirrel">🐿️</div>
 
-    <!-- Правильное сердечко в SVG -->
-    <svg class="heart" viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg">
+    <svg class="heart" id="heart" viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%"  stop-color="#ff6b95"/>
@@ -136,7 +182,8 @@
     tg.setHeaderColor('#0d0409');
     tg.setBackgroundColor('#0d0409');
 
-    const container = document.getElementById('floating-hearts');
+    // Плавающие сердечки в фоне
+    const bg = document.getElementById('floating-hearts');
     setInterval(() => {
       const h = document.createElement('div');
       h.className = 'floating';
@@ -145,11 +192,73 @@
       h.style.bottom = '0';
       h.style.fontSize = (12 + Math.random() * 20) + 'px';
       h.style.animationDuration = (3 + Math.random() * 2) + 's';
-      container.appendChild(h);
+      bg.appendChild(h);
       setTimeout(() => h.remove(), 5000);
     }, 400);
 
-    document.body.addEventListener('click', () => {
+    // ── Клик по сердечку → вылетает «пти» или (редко) кот ──
+    const heart = document.getElementById('heart');
+
+    function spawnFalling(x, y) {
+      const isCat = Math.random() < 0.10;   // 10% шанс на кота 🐱
+      const el = document.createElement('div');
+      el.className = 'falling' + (isCat ? ' cat' : '');
+      el.textContent = isCat ? '🐱' : 'пти';
+
+      // Размер: кот чуть крупнее
+      const size = isCat
+        ? (38 + Math.random() * 14)
+        : (22 + Math.random() * 10);
+      el.style.fontSize = size + 'px';
+
+      el.style.left = x + 'px';
+      el.style.top  = y + 'px';
+
+      // Случайные параметры полёта
+      const startDx = (Math.random() - 0.5) * 80;          // разлёт в стороны
+      const endDx   = startDx + (Math.random() - 0.5) * 220; // уход вниз со сносом
+      const endY    = window.innerHeight + 60;              // до самого низа
+      const rotStart = (Math.random() - 0.5) * 60;
+      const rotEnd   = rotStart + (Math.random() - 0.5) * 720;
+
+      el.style.setProperty('--dx-start', startDx + 'px');
+      el.style.setProperty('--dx-end',   endDx + 'px');
+      el.style.setProperty('--rot-start', rotStart + 'deg');
+      el.style.setProperty('--rot-end',   rotEnd + 'deg');
+      el.style.setProperty('--end-y', (endY - y) + 'px');
+
+      const duration = 2.2 + Math.random() * 1.4; // 2.2–3.6 сек
+      el.style.animationDuration = duration + 's';
+
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000 + 200);
+    }
+
+    heart.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+
+      // Координаты центра сердечка
+      const rect = heart.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      // Спавним 1–2 «пти» (или кота) — чуть разнесённых по горизонтали
+      const count = 1 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < count; i++) {
+        const offsetX = (Math.random() - 0.5) * rect.width * 0.5;
+        const offsetY = (Math.random() - 0.5) * rect.height * 0.3;
+        spawnFalling(cx + offsetX - 20, cy + offsetY - 20);
+      }
+
+      // Тактильный отклик
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('medium');
+      }
+    });
+
+    // (необязательно) старый клик по фону — оставим лёгкую вибрацию
+    document.body.addEventListener('click', (e) => {
+      if (e.target === heart || heart.contains(e.target)) return;
       if (tg.HapticFeedback) {
         tg.HapticFeedback.impactOccurred('light');
       }
